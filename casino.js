@@ -1,348 +1,642 @@
-const STORAGE_KEY = "goldenVegasBalance";
-let balance = Number(localStorage.getItem(STORAGE_KEY)) || 1000;
-let rouletteBet = 50;
-let rouletteSelection = null;
-let rouletteHistory = [];
-let bjDeck = [];
-let bjPlayer = [];
-let bjDealer = [];
-let bjRoundActive = false;
-let bjStake = 0;
+const STORAGE_KEY = "obsidianCasinoBalance";
+let balance = Math.max(0, Number(localStorage.getItem(STORAGE_KEY)) || 10000);
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 function saveBalance() {
-    localStorage.setItem(STORAGE_KEY, String(balance));
-    $("#balance").textContent = balance;
+  localStorage.setItem(STORAGE_KEY, String(balance));
+  $("#balance").textContent = balance.toLocaleString("ru-RU");
 }
 
-function formatNumber(value) {
-    return Math.max(0, value);
+function validStake(input, minimum = 10) {
+  const stake = Math.floor(Number(input.value));
+  if (!Number.isFinite(stake) || stake < minimum) return null;
+  if (stake > balance) return null;
+  return stake;
 }
 
-function afford(stake) {
-    if (stake > balance) {
-        return false;
-    }
-    return true;
+function setStepper(minusId, plusId, inputId) {
+  $(minusId).addEventListener("click", () => {
+    const input = $(inputId);
+    input.value = Math.max(10, Number(input.value || 10) - 10);
+  });
+  $(plusId).addEventListener("click", () => {
+    const input = $(inputId);
+    input.value = Math.min(100000, Number(input.value || 0) + 10);
+  });
 }
 
 saveBalance();
 
-$$(".tab").forEach((button) => {
-    button.addEventListener("click", () => openTab(button.dataset.tab));
+$$(".nav-item").forEach((button) => {
+  button.addEventListener("click", () => openGame(button.dataset.tab));
 });
+$(".brand").addEventListener("click", () => openGame("roulette"));
 
-$(".brand").addEventListener("click", () => openTab("roulette"));
-
-function openTab(tabId) {
-    $$(".tab").forEach((tab) => tab.classList.toggle("active", tab.dataset.tab === tabId));
-    $$(".game-panel").forEach((panel) => panel.classList.toggle("active", panel.id === tabId));
+function openGame(id) {
+  $$(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.tab === id));
+  $$(".game").forEach((game) => game.classList.toggle("active", game.id === id));
+  if (id === "plinko") drawPlinko();
 }
 
 $("#resetBalance").addEventListener("click", () => {
-    balance = 1000;
-    saveBalance();
-    $("#bjMessage").textContent = "Баланс сброшен до 1000 FC";
-    $("#slotMessage").textContent = "Баланс сброшен до 1000 FC";
+  balance = 10000;
+  saveBalance();
+  $$(".game-status").forEach((status) => {
+    if (status.id !== "rouletteStatus") status.textContent = "Баланс сброшен";
+  });
+  $("#rouletteStatus").textContent = "Баланс сброшен до 10 000 FC";
 });
 
-const rouletteNumbers = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+/* Roulette */
+const rouletteSequence = [0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26];
 const redNumbers = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+let rouletteChip = 50;
+let rouletteBets = new Map();
+let rouletteHistory = [];
+let wheelRotation = 0;
+let rouletteSpinning = false;
 
-function numberColor(number) {
-    if (number === 0) return "green";
-    return redNumbers.has(number) ? "red" : "black";
+function rouletteColor(number) {
+  if (number === 0) return "green";
+  return redNumbers.has(number) ? "red" : "black";
 }
 
-function buildRouletteGrid() {
-    const grid = $("#numberGrid");
-    [0, ...Array.from({length: 36}, (_, i) => i + 1)].forEach((number) => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = number;
-        button.className = numberColor(number);
-        button.dataset.number = number;
-        button.addEventListener("click", () => selectRouletteNumber(number, button));
-        grid.appendChild(button);
-    });
+function drawRoulette() {
+  const canvas = $("#rouletteCanvas");
+  const ctx = canvas.getContext("2d");
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  const outer = 352;
+  const inner = 216;
+  const count = rouletteSequence.length;
+  const step = (Math.PI * 2) / count;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.beginPath();
+  ctx.arc(0, 0, outer + 12, 0, Math.PI * 2);
+  ctx.fillStyle = "#7f622f";
+  ctx.fill();
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = "#c9a65a";
+  ctx.stroke();
+
+  rouletteSequence.forEach((number, index) => {
+    const start = -Math.PI / 2 - step / 2 + index * step;
+    const end = start + step;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, outer, start, end);
+    ctx.closePath();
+    ctx.fillStyle = number === 0 ? "#16714c" : redNumbers.has(number) ? "#9c3434" : "#171d1b";
+    ctx.fill();
+    ctx.strokeStyle = "#c9b06b";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const angle = start + step / 2;
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.translate(outer - 62, 0);
+    ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = "#f6edda";
+    ctx.font = "700 29px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(String(number), 0, 0);
+    ctx.restore();
+  });
+
+  ctx.beginPath();
+  ctx.arc(0, 0, inner, 0, Math.PI * 2);
+  ctx.fillStyle = "#2f3d38";
+  ctx.fill();
+  ctx.strokeStyle = "#c9a65a";
+  ctx.lineWidth = 18;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, inner - 35, 0, Math.PI * 2);
+  ctx.fillStyle = "#0d1713";
+  ctx.fill();
+  ctx.restore();
 }
 
-function selectRouletteNumber(number, button) {
-    $$("#numberGrid button").forEach((item) => item.classList.remove("selected"));
-    $$(".outside-bets button").forEach((item) => item.classList.remove("selected"));
-    button.classList.add("selected");
-    rouletteSelection = { type: "number", value: number };
-    $("#selectedBet").textContent = `Ставка ${rouletteBet} FC на число ${number}`;
-}
-
-buildRouletteGrid();
-
-$$(".chip-picker button").forEach((button) => {
-    button.addEventListener("click", () => {
-        $$(".chip-picker button").forEach((chip) => chip.classList.remove("active"));
-        button.classList.add("active");
-        rouletteBet = Number(button.dataset.bet);
-        if (rouletteSelection) updateRouletteSelectionText();
-    });
-});
-
-$$(".outside-bets button").forEach((button) => {
-    button.addEventListener("click", () => {
-        $$("#numberGrid button").forEach((item) => item.classList.remove("selected"));
-        $$(".outside-bets button").forEach((item) => item.classList.remove("selected"));
-        button.classList.add("selected");
-        rouletteSelection = { type: button.dataset.betType, value: button.dataset.betType };
-        $("#selectedBet").textContent = `Ставка ${rouletteBet} FC на «${button.firstChild.textContent.trim()}»`;
-    });
-});
-
-function updateRouletteSelectionText() {
-    if (!rouletteSelection) return;
-    if (rouletteSelection.type === "number") {
-        $("#selectedBet").textContent = `Ставка ${rouletteBet} FC на число ${rouletteSelection.value}`;
-    } else {
-        const names = {red:"красное", black:"чёрное", even:"чёт", odd:"нечёт"};
-        $("#selectedBet").textContent = `Ставка ${rouletteBet} FC на «${names[rouletteSelection.value]}»`;
+function buildRouletteBoard() {
+  const grid = $("#rouletteNumbers");
+  for (let row = 0; row < 6; row++) {
+    for (let column = 0; column < 6; column++) {
+      const number = 1 + row + column * 6;
+      if (number > 36) continue;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = rouletteColor(number);
+      button.dataset.number = String(number);
+      button.textContent = number;
+      grid.appendChild(button);
     }
+  }
+
+  $$(".bet-board [data-number]").forEach((button) => {
+    button.addEventListener("click", () => addRouletteBet({type:"number", value:Number(button.dataset.number)}, button));
+  });
+  $$(".outside-grid [data-outside]").forEach((button) => {
+    button.addEventListener("click", () => addRouletteBet({type:"outside", value:button.dataset.outside}, button));
+  });
+  $$(".chip-rack [data-chip]").forEach((button) => {
+    button.addEventListener("click", () => {
+      $$(".chip-rack [data-chip]").forEach((chip) => chip.classList.remove("active"));
+      button.classList.add("active");
+      rouletteChip = Number(button.dataset.chip);
+    });
+  });
+}
+
+function betKey(bet) {
+  return `${bet.type}:${bet.value}`;
+}
+
+function addRouletteBet(bet, button) {
+  if (rouletteSpinning) return;
+  const key = betKey(bet);
+  rouletteBets.set(key, (rouletteBets.get(key) || 0) + rouletteChip);
+  renderRouletteBets();
+}
+
+function rouletteTotal() {
+  return [...rouletteBets.values()].reduce((sum, amount) => sum + amount, 0);
+}
+
+function renderRouletteBets() {
+  $$(".bet-board [data-number], .outside-grid [data-outside]").forEach((button) => {
+    button.querySelector(".board-chip")?.remove();
+  });
+  $$(".bet-board [data-number], .outside-grid [data-outside]").forEach((button) => {
+    const bet = button.dataset.number
+      ? {type:"number", value:Number(button.dataset.number)}
+      : {type:"outside", value:button.dataset.outside};
+    const amount = rouletteBets.get(betKey(bet));
+    if (amount) {
+      button.classList.add("active");
+      const chip = document.createElement("span");
+      chip.className = "board-chip";
+      chip.textContent = amount >= 1000 ? `${amount/1000}k` : amount;
+      button.appendChild(chip);
+    } else {
+      button.classList.remove("active");
+    }
+  });
+  $("#rouletteTotal").textContent = `${rouletteTotal()} FC`;
+}
+
+$("#clearBets").addEventListener("click", () => {
+  if (rouletteSpinning) return;
+  rouletteBets.clear();
+  renderRouletteBets();
+  $("#rouletteStatus").textContent = "Ставки очищены";
+});
+
+function outsideWins(value, number) {
+  if (number === 0) return false;
+  if (value === "red") return redNumbers.has(number);
+  if (value === "black") return !redNumbers.has(number);
+  if (value === "even") return number % 2 === 0;
+  if (value === "odd") return number % 2 === 1;
+  if (value === "1to18") return number >= 1 && number <= 18;
+  if (value === "19to36") return number >= 19 && number <= 36;
+  return false;
 }
 
 $("#spinRoulette").addEventListener("click", () => {
-    if (!rouletteSelection) {
-        $("#selectedBet").textContent = "Сначала выберите число или тип ставки";
-        return;
-    }
-    if (!afford(rouletteBet)) {
-        $("#selectedBet").textContent = "Недостаточно фишек";
-        return;
-    }
+  if (rouletteSpinning) return;
+  const stake = rouletteTotal();
+  if (!stake) {
+    $("#rouletteStatus").textContent = "Сначала поставьте фишки";
+    return;
+  }
+  if (stake > balance) {
+    $("#rouletteStatus").textContent = "Недостаточно фишек";
+    return;
+  }
 
-    const spinButton = $("#spinRoulette");
-    spinButton.disabled = true;
-    const winningNumber = Math.floor(Math.random() * 37);
-    balance -= rouletteBet;
+  rouletteSpinning = true;
+  $("#spinRoulette").disabled = true;
+  balance -= stake;
+  saveBalance();
+
+  const winningNumber = Math.floor(Math.random() * 37);
+  const index = rouletteSequence.indexOf(winningNumber);
+  const segment = 360 / rouletteSequence.length;
+  const desired = ((-index * segment) % 360 + 360) % 360;
+  const current = ((wheelRotation % 360) + 360) % 360;
+  let delta = desired - current;
+  while (delta < 0) delta += 360;
+  const target = wheelRotation + 1800 + delta;
+
+  $("#rouletteCanvas").style.transition = "transform 4.2s cubic-bezier(.10,.72,.12,1)";
+  $("#rouletteCanvas").style.transform = `rotate(${target}deg)`;
+  wheelRotation = target;
+  $("#rouletteStatus").textContent = "Колесо вращается...";
+
+  setTimeout(() => {
+    let payout = 0;
+    rouletteBets.forEach((amount, key) => {
+      const [type, value] = key.split(":");
+      if (type === "number" && Number(value) === winningNumber) payout += amount * 36;
+      if (type === "outside" && outsideWins(value, winningNumber)) payout += amount * 2;
+    });
+
+    balance += payout;
     saveBalance();
+    $("#wheelResult").textContent = winningNumber;
+    rouletteHistory.unshift(winningNumber);
+    rouletteHistory = rouletteHistory.slice(0, 9);
+    $("#rouletteHistory").innerHTML = rouletteHistory.map((number) =>
+      `<span class="history-ball ${rouletteColor(number)}">${number}</span>`
+    ).join("");
 
-    const index = rouletteNumbers.indexOf(winningNumber);
-    const wheel = $("#wheel");
-    const currentRotation = Number(wheel.dataset.rotation || 0);
-    const target = currentRotation + 1080 + ((37 - index) * (360 / 37));
-    wheel.dataset.rotation = target;
-    wheel.style.transform = `rotate(${target}deg)`;
-
-    setTimeout(() => {
-        $("#wheelNumber").textContent = winningNumber;
-        let won = false;
-        if (rouletteSelection.type === "number") {
-            won = rouletteSelection.value === winningNumber;
-        } else if (rouletteSelection.type === "red") {
-            won = redNumbers.has(winningNumber);
-        } else if (rouletteSelection.type === "black") {
-            won = winningNumber !== 0 && !redNumbers.has(winningNumber);
-        } else if (rouletteSelection.type === "even") {
-            won = winningNumber !== 0 && winningNumber % 2 === 0;
-        } else if (rouletteSelection.type === "odd") {
-            won = winningNumber % 2 === 1;
-        }
-
-        if (won) {
-            const payout = rouletteSelection.type === "number" ? rouletteBet * 36 : rouletteBet * 2;
-            balance += payout;
-            $("#selectedBet").textContent = `Выпало ${winningNumber}! Выигрыш: ${payout} FC`;
-        } else {
-            $("#selectedBet").textContent = `Выпало ${winningNumber}. Ставка проиграла`;
-        }
-        rouletteHistory.unshift(winningNumber);
-        rouletteHistory = rouletteHistory.slice(0, 8);
-        $("#rouletteHistory").textContent = `История: ${rouletteHistory.join(" · ")}`;
-        saveBalance();
-        spinButton.disabled = false;
-    }, 3200);
+    $("#rouletteStatus").textContent = payout
+      ? `Выпало ${winningNumber}. Выигрыш ${payout} FC`
+      : `Выпало ${winningNumber}. Ставка проиграла`;
+    rouletteBets.clear();
+    renderRouletteBets();
+    rouletteSpinning = false;
+    $("#spinRoulette").disabled = false;
+  }, 4250);
 });
 
-function makeDeck() {
-    const suits = ["♠", "♥", "♦", "♣"];
-    const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
-    const deck = [];
-    for (const suit of suits) {
-        for (const rank of ranks) deck.push({suit, rank});
-    }
-    for (let i = deck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-    return deck;
+drawRoulette();
+buildRouletteBoard();
+
+/* Blackjack */
+let bjDeck = [];
+let bjPlayer = [];
+let bjDealer = [];
+let bjActive = false;
+let bjStake = 0;
+
+function makeDeck(ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"]) {
+  const suits = ["♠","♥","♦","♣"];
+  const deck = [];
+  suits.forEach((suit) => ranks.forEach((rank) => deck.push({suit, rank})));
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+  return deck;
 }
 
 function cardValue(card) {
-    if (card.rank === "A") return 11;
-    if (["J","Q","K"].includes(card.rank)) return 10;
-    return Number(card.rank);
+  if (card.rank === "A") return 11;
+  if (["J","Q","K"].includes(card.rank)) return 10;
+  return Number(card.rank);
 }
 
 function handValue(hand) {
-    let value = hand.reduce((sum, card) => sum + cardValue(card), 0);
-    let aces = hand.filter((card) => card.rank === "A").length;
-    while (value > 21 && aces > 0) {
-        value -= 10;
-        aces--;
+  let value = hand.reduce((sum, card) => sum + cardValue(card), 0);
+  let aces = hand.filter((card) => card.rank === "A").length;
+  while (value > 21 && aces) {
+    value -= 10;
+    aces--;
+  }
+  return value;
+}
+
+function renderCards(containerId, hand, hidden = false) {
+  const container = $(containerId);
+  container.innerHTML = "";
+  hand.forEach((card, index) => {
+    const element = document.createElement("div");
+    if (hidden && index === 0) {
+      element.className = "card card-back";
+    } else {
+      const red = card.suit === "♥" || card.suit === "♦";
+      element.className = `card${red ? " red" : ""}`;
+      element.innerHTML = `<span>${card.rank}</span><b>${card.suit}</b>`;
     }
-    return value;
+    container.appendChild(element);
+  });
 }
 
-function renderCards(containerId, hand, hideFirst = false) {
-    const container = $(containerId);
-    container.innerHTML = "";
-    hand.forEach((card, index) => {
-        const element = document.createElement("div");
-        if (hideFirst && index === 0) {
-            element.className = "card card-back";
-        } else {
-            const red = card.suit === "♥" || card.suit === "♦";
-            element.className = `card${red ? " red" : ""}`;
-            element.innerHTML = `<span>${card.rank}</span><span>${card.suit}</span>`;
-        }
-        container.appendChild(element);
-    });
+function setBjControls(active) {
+  $("#bjHit").disabled = !active;
+  $("#bjStand").disabled = !active;
+  $("#bjDeal").disabled = active;
 }
 
-function setBJControls(active) {
-    $("#bjHit").disabled = !active;
-    $("#bjStand").disabled = !active;
-    $("#bjDeal").disabled = active;
-}
-
-$("#bjMinus").addEventListener("click", () => {
-    const input = $("#bjBet");
-    input.value = Math.max(10, Number(input.value) - 10);
-});
-$("#bjPlus").addEventListener("click", () => {
-    const input = $("#bjBet");
-    input.value = Number(input.value) + 10;
-});
+setStepper("#bjMinus", "#bjPlus", "#bjBet");
 
 $("#bjDeal").addEventListener("click", () => {
-    const stake = Number($("#bjBet").value);
-    if (!stake || stake < 10) {
-        $("#bjMessage").textContent = "Минимальная ставка — 10 FC";
-        return;
-    }
-    if (!afford(stake)) {
-        $("#bjMessage").textContent = "Недостаточно фишек";
-        return;
-    }
-
-    bjDeck = makeDeck();
-    bjPlayer = [bjDeck.pop(), bjDeck.pop()];
-    bjDealer = [bjDeck.pop(), bjDeck.pop()];
-    bjStake = stake;
-    balance -= bjStake;
-    bjRoundActive = true;
-    saveBalance();
-
-    renderCards("#playerCards", bjPlayer);
-    renderCards("#dealerCards", bjDealer, true);
-    $("#playerScore").textContent = handValue(bjPlayer);
-    $("#dealerScore").textContent = "?";
-    $("#bjMessage").textContent = "Ваш ход";
-    setBJControls(true);
-
-    if (handValue(bjPlayer) === 21) finishBJ();
+  const stake = validStake($("#bjBet"));
+  if (!stake) {
+    $("#bjStatus").textContent = stake === null ? "Проверте ставку и баланс" : "Минимум 10 FC";
+    return;
+  }
+  bjDeck = makeDeck();
+  bjPlayer = [bjDeck.pop(), bjDeck.pop()];
+  bjDealer = [bjDeck.pop(), bjDeck.pop()];
+  bjStake = stake;
+  bjActive = true;
+  balance -= bjStake;
+  saveBalance();
+  renderCards("#playerCards", bjPlayer);
+  renderCards("#dealerCards", bjDealer, true);
+  $("#playerScore").textContent = handValue(bjPlayer);
+  $("#dealerScore").textContent = "?";
+  $("#bjStatus").textContent = "Ваш ход";
+  setBjControls(true);
+  if (handValue(bjPlayer) === 21) finishBlackjack();
 });
 
 $("#bjHit").addEventListener("click", () => {
-    bjPlayer.push(bjDeck.pop());
-    renderCards("#playerCards", bjPlayer);
-    const value = handValue(bjPlayer);
-    $("#playerScore").textContent = value;
-    if (value >= 21) finishBJ();
+  if (!bjActive) return;
+  bjPlayer.push(bjDeck.pop());
+  renderCards("#playerCards", bjPlayer);
+  const value = handValue(bjPlayer);
+  $("#playerScore").textContent = value;
+  if (value >= 21) finishBlackjack();
 });
 
-$("#bjStand").addEventListener("click", finishBJ);
+$("#bjStand").addEventListener("click", finishBlackjack);
 
-function finishBJ() {
-    if (!bjRoundActive) return;
-    bjRoundActive = false;
-    setBJControls(false);
+function finishBlackjack() {
+  if (!bjActive) return;
+  bjActive = false;
+  setBjControls(false);
+  while (handValue(bjDealer) < 17) bjDealer.push(bjDeck.pop());
+  renderCards("#dealerCards", bjDealer);
 
-    while (handValue(bjDealer) < 17) bjDealer.push(bjDeck.pop());
-    renderCards("#dealerCards", bjDealer);
-    const playerValue = handValue(bjPlayer);
-    const dealerValue = handValue(bjDealer);
-    $("#dealerScore").textContent = dealerValue;
+  const player = handValue(bjPlayer);
+  const dealer = handValue(bjDealer);
+  $("#playerScore").textContent = player;
+  $("#dealerScore").textContent = dealer;
 
-    let payout = 0;
-    let message = "";
-    if (playerValue > 21) {
-        message = "Перебор — дилер выигрывает";
-    } else if (dealerValue > 21) {
-        payout = bjStake * 2;
-        message = "Дилер перебрал — вы выиграли!";
-    } else if (playerValue > dealerValue) {
-        payout = bjStake * 2;
-        message = "Вы выиграли!";
-    } else if (playerValue === dealerValue) {
-        payout = bjStake;
-        message = "Ничья — ставка возвращена";
-    } else {
-        message = "Дилер выигрывает";
-    }
+  let payout = 0;
+  let message = "";
+  if (player > 21) message = "Перебор";
+  else if (dealer > 21) {
+    payout = bjStake * 2;
+    message = "Дилер перебрал";
+  } else if (player > dealer) {
+    payout = bjStake * 2;
+    message = "Вы выиграли";
+  } else if (player === dealer) {
+    payout = bjStake;
+    message = "Ничья";
+  } else message = "Дилер выиграл";
 
-    if (payout) balance += payout;
-    saveBalance();
-    $("#bjMessage").textContent = `${message}${payout ? ` +${payout} FC` : ""}`;
-    $("#bjDeal").disabled = false;
+  if (payout) balance += payout;
+  saveBalance();
+  $("#bjStatus").textContent = `${message}${payout ? ` · ${payout} FC` : ""}`;
+  $("#bjDeal").disabled = false;
 }
 
-$("#slotMinus").addEventListener("click", () => {
-    $("#slotBet").value = Math.max(10, Number($("#slotBet").value) - 10);
-});
-$("#slotPlus").addEventListener("click", () => {
-    $("#slotBet").value = Number($("#slotBet").value) + 10;
+/* Plinko */
+let plinkoRisk = "low";
+let plinkoRunning = false;
+
+const plinkoMultipliers = {
+  low: [5,2,1.4,.8,.5,.8,1.4,2,5],
+  mid: [15,4,2,.8,.3,.8,2,4,15],
+  high: [50,10,3,.5,.2,.5,3,10,50]
+};
+
+function drawPlinko() {
+  const canvas = $("#plinkoCanvas");
+  const ctx = canvas.getContext("2d");
+  const width = canvas.width;
+  const height = canvas.height;
+  ctx.clearRect(0, 0, width, height);
+
+  const top = 55;
+  const rowGap = 48;
+  for (let row = 0; row < 9; row++) {
+    const count = row + 4;
+    const spread = 65;
+    for (let col = 0; col < count; col++) {
+      const x = width / 2 + (col - (count - 1) / 2) * spread;
+      const y = top + row * rowGap;
+      ctx.beginPath();
+      ctx.arc(x, y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = "#d6b86d";
+      ctx.shadowColor = "rgba(214,184,109,.5)";
+      ctx.shadowBlur = 8;
+      ctx.fill();
+    }
+  }
+  ctx.shadowBlur = 0;
+
+  const values = plinkoMultipliers[plinkoRisk];
+  const slotCount = values.length;
+  const slotWidth = 66;
+  const start = width / 2 - slotCount * slotWidth / 2;
+  values.forEach((value, index) => {
+    const x = start + index * slotWidth;
+    const y = height - 72;
+    ctx.fillStyle = value >= 10 ? "#9b3636" : value >= 2 ? "#9b742f" : "#183d31";
+    ctx.fillRect(x + 2, y, slotWidth - 4, 46);
+    ctx.fillStyle = "#fff4d1";
+    ctx.font = "700 15px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(`${value}×`, x + slotWidth / 2, y + 29);
+  });
+}
+
+$$(".risk").forEach((button) => {
+  button.addEventListener("click", () => {
+    $$(".risk").forEach((risk) => risk.classList.remove("active"));
+    button.classList.add("active");
+    plinkoRisk = button.dataset.risk;
+    drawPlinko();
+  });
 });
 
-$("#spinSlots").addEventListener("click", () => {
-    const stake = Number($("#slotBet").value);
-    if (!stake || stake < 10) {
-        $("#slotMessage").textContent = "Минимальная ставка — 10 FC";
-        return;
+setStepper("#plinkoMinus", "#plinkoPlus", "#plinkoBet");
+
+$("#dropPlinko").addEventListener("click", () => {
+  if (plinkoRunning) return;
+  const stake = validStake($("#plinkoBet"));
+  if (!stake) {
+    $("#plinkoStatus").textContent = "Проверте ставку и баланс";
+    return;
+  }
+
+  plinkoRunning = true;
+  $("#dropPlinko").disabled = true;
+  balance -= stake;
+  saveBalance();
+
+  const board = $(".plinko-board");
+  const canvas = $("#plinkoCanvas");
+  const ball = $("#plinkoBall");
+  const rect = board.getBoundingClientRect();
+  const scaleX = rect.width / canvas.width;
+  const scaleY = rect.height / canvas.height;
+
+  let x = canvas.width / 2;
+  const path = [{x, y:45}];
+  for (let row = 0; row < 9; row++) {
+    x += (Math.random() < .5 ? -1 : 1) * 32.5;
+    x = Math.max(170, Math.min(550, x));
+    path.push({x, y:55 + row * 48});
+  }
+
+  ball.style.opacity = "1";
+  ball.style.left = `${(path[0].x * scaleX) - 9}px`;
+  ball.style.top = `${(path[0].y * scaleY) - 9}px`;
+
+  const started = performance.now();
+  const duration = 2100;
+  function animate(now) {
+    const progress = Math.min(1, (now - started) / duration);
+    const segment = progress * (path.length - 1);
+    const index = Math.min(path.length - 2, Math.floor(segment));
+    const local = segment - index;
+    const eased = local * local * (3 - 2 * local);
+    const from = path[index];
+    const to = path[index + 1];
+    const currentX = from.x + (to.x - from.x) * eased;
+    const currentY = from.y + (to.y - from.y) * eased;
+    ball.style.left = `${(currentX * scaleX) - 9}px`;
+    ball.style.top = `${(currentY * scaleY) - 9}px`;
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      const values = plinkoMultipliers[plinkoRisk];
+      const normalized = (currentX - 270) / 28;
+      let slot = Math.round(normalized) + 4;
+      slot = Math.max(0, Math.min(values.length - 1, slot));
+      const payout = Math.round(stake * values[slot]);
+      balance += payout;
+      saveBalance();
+      $("#plinkoStatus").textContent = `Слот ${values[slot]}× · Выплата ${payout} FC`;
+      setTimeout(() => { ball.style.opacity = "0"; }, 500);
+      plinkoRunning = false;
+      $("#dropPlinko").disabled = false;
     }
-    if (!afford(stake)) {
-        $("#slotMessage").textContent = "Недостаточно фишек";
-        return;
+  }
+  $("#plinkoStatus").textContent = "Шарик летит...";
+  requestAnimationFrame(animate);
+});
+
+/* Durak duel */
+let durakDeck = [];
+let durakPlayer = [];
+let durakDealer = [];
+let trumpSuit = "";
+let durakRound = 1;
+let durakSelected = null;
+let durakActive = false;
+
+const rankValue = { "6":6, "7":7, "8":8, "9":9, "10":10, "J":11, "Q":12, "K":13, "A":14 };
+
+setStepper("#durakMinus", "#durakPlus", "#durakBet");
+
+function cardBeats(card, other, trump) {
+  if (card.suit === other.suit) return rankValue[card.rank] > rankValue[other.rank];
+  if (card.suit === trump) return true;
+  return false;
+}
+
+function renderDurakHands() {
+  const player = $("#durakPlayer");
+  player.innerHTML = "";
+  durakPlayer.forEach((card, index) => {
+    const element = document.createElement("div");
+    const red = card.suit === "♥" || card.suit === "♦";
+    element.className = `card durak-card${red ? " red" : ""}${durakSelected === index ? " selected" : ""}`;
+    element.innerHTML = `<span>${card.rank}</span><b>${card.suit}</b>`;
+    element.addEventListener("click", () => chooseDurakCard(index));
+    player.appendChild(element);
+  });
+
+  const dealer = $("#durakDealer");
+  dealer.innerHTML = "";
+  durakDealer.forEach((card) => {
+    const element = document.createElement("div");
+    element.className = "card card-back";
+    dealer.appendChild(element);
+  });
+}
+
+function chooseDurakCard(index) {
+  if (!durakActive) return;
+  durakSelected = index;
+  renderDurakHands();
+  const card = durakPlayer[index];
+  $("#playerBattle").innerHTML = `<span>${card.rank}</span><b>${card.suit}</b>`;
+  $("#playerBattle").classList.toggle("red", card.suit === "♥" || card.suit === "♦");
+  $("#durakStatus").textContent = "Нажмите «Атаковать»";
+}
+
+$("#durakDeal").addEventListener("click", () => {
+  const stake = validStake($("#durakBet"));
+  if (!stake) {
+    $("#durakStatus").textContent = "Проверте ставку и баланс";
+    return;
+  }
+
+  if (!durakActive) {
+    durakRound = 1;
+    durakDeck = makeDeck(["6","7","8","9","10","J","Q","K","A"]);
+    trumpSuit = durakDeck[0].suit;
+    durakPlayer = durakDeck.splice(0, 6);
+    durakDealer = durakDeck.splice(0, 6);
+    durakSelected = null;
+    durakActive = true;
+    $("#trumpSuit").textContent = trumpSuit;
+    $("#durakRound").textContent = `Раунд ${durakRound}`;
+    $("#dealerBattle").textContent = "—";
+    $("#playerBattle").textContent = "—";
+    renderDurakHands();
+    $("#durakStatus").textContent = "Выберите карту для атаки";
+    $("#durakDeal").textContent = "АТАКОВАТЬ";
+  } else {
+    if (durakSelected === null) {
+      $("#durakStatus").textContent = "Сначала выберите карту";
+      return;
     }
 
-    const button = $("#spinSlots");
-    button.disabled = true;
-    $$(".reel").forEach((reel) => reel.classList.add("spinning"));
     balance -= stake;
     saveBalance();
+    const attack = durakPlayer.splice(durakSelected, 1)[0];
+    durakSelected = null;
 
-    setTimeout(() => {
-        const symbols = ["7", "◆", "♣", "★", "🍒"];
-        const result = Array.from({length: 3}, () => symbols[Math.floor(Math.random() * symbols.length)]);
-        $$(".reel").forEach((reel, index) => {
-            reel.classList.remove("spinning");
-            reel.querySelector("span").textContent = result[index];
-        });
+    const defenders = durakDealer.filter((card) => cardBeats(card, attack, trumpSuit));
+    if (defenders.length) {
+      const defend = defenders.sort((a,b) => rankValue[a.rank] - rankValue[b.rank])[0];
+      durakDealer.splice(durakDealer.indexOf(defend), 1);
+      $("#dealerBattle").innerHTML = `<span>${defend.rank}</span><b>${defend.suit}</b>`;
+      $("#durakStatus").textContent = "Дилер отбился";
+    } else {
+      $("#dealerBattle").textContent = "ПАС";
+      balance += stake * 2;
+      saveBalance();
+      $("#durakStatus").textContent = `Дилер не смог отбиться · Выигрыш ${stake * 2} FC`;
+    }
 
-        let payout = 0;
-        if (result[0] === "7" && result[1] === "7" && result[2] === "7") {
-            payout = stake * 10;
-        } else if (result.every((symbol) => symbol === result[0])) {
-            payout = stake * 5;
-        } else if (result.filter((symbol) => symbol === "🍒").length === 2) {
-            payout = stake * 2;
-        }
+    $("#playerBattle").innerHTML = `<span>${attack.rank}</span><b>${attack.suit}</b>`;
+    $("#playerBattle").classList.toggle("red", attack.suit === "♥" || attack.suit === "♦");
+    durakRound++;
+    $("#durakRound").textContent = `Раунд ${durakRound}`;
 
-        if (payout) {
-            balance += payout;
-            $("#slotMessage").textContent = `Выигрыш: ${payout} FC`;
-        } else {
-            $("#slotMessage").textContent = "Нет совпадения — попробуйте ещё раз";
-        }
-        saveBalance();
-        button.disabled = false;
-    }, 1800);
+    if (durakPlayer.length === 0 || durakDealer.length === 0) {
+      if (durakPlayer.length === 0) {
+        $("#durakStatus").textContent += " · Вы вышли из боя";
+      } else {
+        $("#durakStatus").textContent += " · Дилер вышел из боя";
+      }
+      durakActive = false;
+      $("#durakDeal").textContent = "НОВАЯ ПАРТИЯ";
+    } else {
+      durakActive = true;
+      $("#durakDeal").textContent = "АТАКОВАТЬ";
+    }
+    renderDurakHands();
+  }
 });

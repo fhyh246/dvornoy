@@ -1,127 +1,196 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Golden Vegas — казино-симулятор</title>
-    <link rel="stylesheet" href="casino.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b0a">
+  <title>Obsidian Casino</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23080b0a'/%3E%3Cpath d='M32 8l18 24-18 24L14 32z' fill='%23dcae57'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="casino.css">
 </head>
 <body>
-    <header class="topbar">
-        <button class="brand" type="button" data-tab="roulette" aria-label="Открыть рулетку">
-            <span class="brand-mark">♠</span>
-            <span>GOLDEN <b>VEGAS</b></span>
-        </button>
-        <div class="wallet">
-            <span>Баланс</span>
-            <strong><span id="balance">1000</span> <small>FC</small></strong>
-            <button id="resetBalance" type="button" title="Сбросить баланс">↻</button>
+  <header class="topbar">
+    <button class="brand" type="button" data-open="roulette" aria-label="На рулетку">
+      <span class="brand-gem">◆</span>
+      <span><b>OBSIDIAN</b> CLUB</span>
+    </button>
+    <div class="balance" aria-live="polite">
+      <span class="balance-label">Баланс</span>
+      <strong><span id="balance">10000</span> <small>FC</small></strong>
+      <button id="resetBalance" type="button" title="Сбросить виртуальный баланс">↻</button>
+    </div>
+  </header>
+
+  <nav class="game-nav" aria-label="Игры">
+    <button class="nav-item active" type="button" data-tab="roulette"><span>◎</span> Рулетка</button>
+    <button class="nav-item" type="button" data-tab="blackjack"><span>♠</span> Блэкджек</button>
+    <button class="nav-item" type="button" data-tab="plinko"><span>●</span> Плинко</button>
+    <button class="nav-item" type="button" data-tab="durak"><span>♦</span> Дурак</button>
+  </nav>
+
+  <main>
+    <section class="game active" id="roulette" aria-label="Рулетка">
+      <div class="roulette-layout">
+        <div class="roulette-wheel-card">
+          <div class="table-title">
+            <span>EUROPEAN</span>
+            <strong>РОУЛЕТКА</strong>
+          </div>
+          <div class="wheel-shell">
+            <span class="pointer">▼</span>
+            <canvas id="rouletteCanvas" width="760" height="760" aria-label="Колесо рулетки"></canvas>
+            <div class="wheel-bolt" id="wheelResult">—</div>
+          </div>
+          <div class="roulette-history" id="rouletteHistory" aria-live="polite"></div>
         </div>
-    </header>
 
-    <nav class="game-tabs" aria-label="Выбор игры">
-        <button class="tab active" type="button" data-tab="roulette"><span>◎</span> Рулетка</button>
-        <button class="tab" type="button" data-tab="blackjack"><span>♠</span> Блэкджек</button>
-        <button class="tab" type="button" data-tab="slots"><span>▦</span> Слоты</button>
-    </nav>
+        <aside class="bet-panel">
+          <div class="panel-heading">
+            <span>СТОЛ 001</span>
+            <strong>Сделайте ставку</strong>
+          </div>
 
-    <main>
-        <section class="game-panel active" id="roulette">
-            <div class="roulette-layout">
-                <div class="roulette-stage">
-                    <div class="wheel-wrap">
-                        <div class="wheel-pointer">▼</div>
-                        <div class="wheel" id="wheel">
-                            <div class="wheel-inner"><span id="wheelNumber">?</span></div>
-                        </div>
-                    </div>
-                    <div class="roulette-history" id="rouletteHistory">История: —</div>
-                </div>
+          <div class="chip-rack" aria-label="Фишки">
+            <button type="button" data-chip="10" class="chip chip-10">10</button>
+            <button type="button" data-chip="25" class="chip chip-25">25</button>
+            <button type="button" data-chip="50" class="chip chip-50 active">50</button>
+            <button type="button" data-chip="100" class="chip chip-100">100</button>
+            <button type="button" data-chip="500" class="chip chip-500">500</button>
+          </div>
 
-                <div class="betting-table">
-                    <h2>Ставки</h2>
-                    <div class="bet-controls">
-                        <span>Сумма ставки</span>
-                        <div class="chip-picker" id="rouletteChips">
-                            <button type="button" data-bet="10">10</button>
-                            <button type="button" data-bet="25">25</button>
-                            <button class="active" type="button" data-bet="50">50</button>
-                            <button type="button" data-bet="100">100</button>
-                        </div>
-                    </div>
-                    <div class="number-grid" id="numberGrid"></div>
-                    <div class="outside-bets">
-                        <button type="button" data-bet-type="red">Красное <b>×2</b></button>
-                        <button type="button" data-bet-type="black">Чёрное <b>×2</b></button>
-                        <button type="button" data-bet-type="even">Чёт <b>×2</b></button>
-                        <button type="button" data-bet-type="odd">Нечёт <b>×2</b></button>
-                    </div>
-                    <div class="selected-bet" id="selectedBet">Выберите число или тип ставки</div>
-                    <button class="primary spin-button" id="spinRoulette" type="button">Крутить рулетку</button>
-                </div>
+          <div class="bet-board">
+            <button class="number zero" type="button" data-number="0">0</button>
+            <div class="number-grid" id="rouletteNumbers"></div>
+            <div class="outside-grid">
+              <button type="button" data-outside="1to18">1–18</button>
+              <button type="button" data-outside="even">Чёт</button>
+              <button type="button" data-outside="red" class="red-bet">Красное</button>
+              <button type="button" data-outside="black" class="black-bet">Чёрное</button>
+              <button type="button" data-outside="odd">Нечёт</button>
+              <button type="button" data-outside="19to36">19–36</button>
             </div>
-        </section>
+          </div>
 
-        <section class="game-panel" id="blackjack">
-            <div class="blackjack-layout">
-                <div class="table-felt">
-                    <p class="seat-label">ДИЛЕР</p>
-                    <div class="cards" id="dealerCards"></div>
-                    <div class="hand-score">Очки: <strong id="dealerScore">0</strong></div>
-                    <div class="table-divider"></div>
-                    <p class="seat-label">ВАША РУКА</p>
-                    <div class="cards" id="playerCards"></div>
-                    <div class="hand-score">Очки: <strong id="playerScore">0</strong></div>
-                </div>
-                <aside class="casino-actions">
-                    <h2>Блэкджек</h2>
-                    <label for="bjBet">Ставка</label>
-                    <div class="bet-input">
-                        <button type="button" id="bjMinus">−</button>
-                        <input id="bjBet" type="number" min="10" step="10" value="50">
-                        <button type="button" id="bjPlus">+</button>
-                    </div>
-                    <p class="game-message" id="bjMessage">Сделайте ставку и начните игру</p>
-                    <button class="primary" id="bjDeal" type="button">Раздать</button>
-                    <div class="action-row">
-                        <button id="bjHit" type="button" disabled>Ещё карту</button>
-                        <button id="bjStand" type="button" disabled>Хватит</button>
-                    </div>
-                </aside>
+          <div class="bet-summary">
+            <span>Общая ставка</span>
+            <strong id="rouletteTotal">0 FC</strong>
+            <button id="clearBets" type="button">Очистить</button>
+          </div>
+          <button class="gold-button" id="spinRoulette" type="button">КРУТИТЬ КОЛЕСО</button>
+          <p class="game-status" id="rouletteStatus">Выберите поле и ставьте фишки</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="game" id="blackjack" aria-label="Блэкджек">
+      <div class="blackjack-layout">
+        <div class="green-table">
+          <div class="dealer-zone">
+            <div class="person-label"><span>Дилер</span><strong id="dealerScore">0</strong></div>
+            <div class="cards" id="dealerCards"></div>
+          </div>
+          <div class="table-logo">BLACKJACK <b>PAYS 3 TO 2</b></div>
+          <div class="player-zone">
+            <div class="cards" id="playerCards"></div>
+            <div class="person-label"><span>Вы</span><strong id="playerScore">0</strong></div>
+          </div>
+        </div>
+        <aside class="action-panel">
+          <div class="panel-heading">
+            <span>BLACK JACK</span>
+            <strong>Ваша ставка</strong>
+          </div>
+          <div class="stepper">
+            <button id="bjMinus" type="button" aria-label="Уменьшить">−</button>
+            <input id="bjBet" type="number" min="10" step="10" value="100" aria-label="Ставка блэкджек">
+            <button id="bjPlus" type="button" aria-label="Увеличить">+</button>
+          </div>
+          <p class="game-status" id="bjStatus">Сделайте ставку</p>
+          <button class="gold-button" id="bjDeal" type="button">РАЗДАТЬ</button>
+          <div class="split-actions">
+            <button id="bjHit" type="button" disabled>ЕЩЁ КАРТА</button>
+            <button id="bjStand" type="button" disabled>ХВАТИТ</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="game" id="plinko" aria-label="Плинко">
+      <div class="plinko-layout">
+        <div class="plinko-board">
+          <canvas id="plinkoCanvas" width="720" height="560" aria-label="Поле плинко"></canvas>
+          <div id="plinkoBall" class="plinko-ball" aria-hidden="true"></div>
+        </div>
+        <aside class="action-panel">
+          <div class="panel-heading">
+            <span>PLINKO</span>
+            <strong>Линия удачи</strong>
+          </div>
+          <label class="field-label" for="plinkoBet">Ставка</label>
+          <div class="stepper">
+            <button id="plinkoMinus" type="button">−</button>
+            <input id="plinkoBet" type="number" min="10" step="10" value="50" aria-label="Ставка плинко">
+            <button id="plinkoPlus" type="button">+</button>
+          </div>
+          <div class="risk-control">
+            <span>Риск</span>
+            <button class="risk active" type="button" data-risk="low">Низкий</button>
+            <button class="risk" type="button" data-risk="mid">Средний</button>
+            <button class="risk" type="button" data-risk="high">Высокий</button>
+          </div>
+          <p class="game-status" id="plinkoStatus">Шарик ждёт запуска</p>
+          <button class="gold-button" id="dropPlinko" type="button">ЗАПУСТИТЬ ШАР</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="game" id="durak" aria-label="Дурак">
+      <div class="durak-layout">
+        <div class="card-table">
+          <div class="durak-heading">
+            <span>Козырь</span>
+            <strong id="trumpSuit">—</strong>
+            <span id="durakRound">Раунд 1</span>
+          </div>
+          <div class="duel-zone">
+            <div class="duel-hand">
+              <span class="duel-label">Дилер</span>
+              <div class="cards" id="durakDealer"></div>
             </div>
-        </section>
-
-        <section class="game-panel" id="slots">
-            <div class="slots-layout">
-                <div class="slot-machine">
-                    <div class="machine-crown">GOLDEN SLOTS</div>
-                    <div class="reels" id="reels">
-                        <div class="reel"><span>7</span></div>
-                        <div class="reel"><span>◆</span></div>
-                        <div class="reel"><span>♣</span></div>
-                    </div>
-                    <div class="paylines">Линии выплат: <strong>3 одинаковых символа</strong></div>
-                </div>
-                <aside class="casino-actions">
-                    <h2>Однорукий бандит</h2>
-                    <label for="slotBet">Ставка за прокрут</label>
-                    <div class="bet-input">
-                        <button type="button" id="slotMinus">−</button>
-                        <input id="slotBet" type="number" min="10" step="10" value="20">
-                        <button type="button" id="slotPlus">+</button>
-                    </div>
-                    <p class="game-message" id="slotMessage">Крутите барабаны удачи</p>
-                    <button class="primary slot-button" id="spinSlots" type="button"><span>●</span> Крутить</button>
-                </aside>
+            <div class="duel-center">
+              <div class="battle-card" id="dealerBattle">—</div>
+              <span>против</span>
+              <div class="battle-card" id="playerBattle">—</div>
             </div>
-        </section>
-    </main>
+            <div class="duel-hand">
+              <span class="duel-label">Вы</span>
+              <div class="cards" id="durakPlayer"></div>
+            </div>
+          </div>
+        </div>
+        <aside class="action-panel">
+          <div class="panel-heading">
+            <span>DURAK DUEL</span>
+            <strong>Карточный бой</strong>
+          </div>
+          <label class="field-label" for="durakBet">Ставка раунда</label>
+          <div class="stepper">
+            <button id="durakMinus" type="button">−</button>
+            <input id="durakBet" type="number" min="10" step="10" value="50" aria-label="Ставка дурака">
+            <button id="durakPlus" type="button">+</button>
+          </div>
+          <p class="game-status" id="durakStatus">Начните раунд</p>
+          <button class="gold-button" id="durakDeal" type="button">НАЧАТЬ РАУНД</button>
+        </aside>
+      </div>
+    </section>
+  </main>
 
-    <footer>
-        <span>⚠️ Только виртуальные фишки</span>
-        <span>Без реальных денег и вывода средств</span>
-    </footer>
+  <footer>
+    <span>Только виртуальные фишки</span>
+    <span>Без пополнения и вывода реальных денег</span>
+  </footer>
 
-    <script src="casino.js"></script>
+  <script src="casino.js"></script>
 </body>
 </html>
