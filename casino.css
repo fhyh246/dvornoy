@@ -643,3 +643,132 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   .dealer-card, .card-enter { animation: none; }
 }
+
+@media (max-width: 680px) {
+  .game#durak.active {
+    height: calc(100dvh - 146px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    min-height: 0;
+    overflow: hidden;
+    padding: 8px;
+  }
+  .durak-layout {
+    height: 100%;
+    min-height: 0;
+    grid-template-rows: minmax(205px, 1fr) minmax(260px, 1fr);
+    gap: 8px;
+  }
+  .card-table {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 8px;
+    border-radius: 20px;
+  }
+  .durak-heading { min-height: 34px; font-size: 10px; }
+  .durak-heading strong { min-width: 34px; min-height: 34px; font-size: 19px; }
+  .duel-zone {
+    height: calc(100% - 34px);
+    min-height: 0;
+    grid-template-rows: minmax(50px, .8fr) minmax(88px, 1.15fr) minmax(62px, 1fr);
+    align-items: center;
+  }
+  .duel-label { margin-bottom: 2px; font-size: 9px; }
+  .duel-label b { font-size: 9px; }
+  .duel-hand .cards { min-height: 0; height: 100%; }
+  .durak-card, .dealer-card {
+    width: clamp(42px, 12vw, 50px);
+    height: clamp(58px, 16vw, 66px);
+    margin-inline: -5px;
+    padding: 4px;
+    border-radius: 7px;
+    font-size: 14px;
+  }
+  .durak-card b { font-size: 16px; }
+  .duel-center { min-height: 0; gap: 3px; }
+  .table-pile { min-height: 78px; max-height: 100%; gap: 0; overflow: hidden; }
+  .table-pair { width: 58px; height: 74px; flex: 0 0 58px; margin: -2px; }
+  .table-card, .defense-slot {
+    width: 45px;
+    height: 63px;
+    padding: 4px;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .table-card b { font-size: 16px; }
+  .table-card.defense-card, .defense-slot { top: 8px; left: 12px; }
+  .transfer-badge { bottom: -3px; padding: 2px 4px; font-size: 7px; }
+  .turn-indicator { min-height: 14px; font-size: 9px; }
+  .action-panel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 10px 12px;
+    border-radius: 20px;
+  }
+  .action-panel .panel-heading { margin-bottom: 2px; }
+  .action-panel .panel-heading span { font-size: 8px; }
+  .action-panel .panel-heading strong { margin-top: 2px; font-size: 15px; }
+  .durak-status { min-height: 34px; margin: 3px 0; font-size: 10px; line-height: 1.25; }
+  .durak-actions { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .durak-actions .gold-button { min-height: 38px; }
+  .durak-actions button:not(.gold-button) {
+    min-height: 35px;
+    padding: 4px;
+    border-radius: 10px;
+    font-size: 8px;
+    line-height: 1.15;
+  }
+  .durak-bet-setting { padding-top: 7px; }
+  .durak-bet-setting .field-label { margin-bottom: 3px; font-size: 10px; }
+  .durak-bet-setting .stepper { grid-template-columns: 40px 1fr 40px; margin: 0; }
+  .durak-bet-setting .stepper button { height: 38px; }
+  .durak-bet-setting .stepper input { height: 38px; font-size: 15px; }
+}
+
+@media (max-width: 680px) and (max-height: 720px) {
+  .game#durak.active { height: calc(100dvh - 142px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
+  .durak-layout { grid-template-rows: minmax(190px, .86fr) minmax(245px, 1.14fr); }
+  .duel-zone { grid-template-rows: minmax(52px, .8fr) minmax(60px, 1.15fr) minmax(50px, 1fr); }
+  .durak-card { width: 40px; height: 50px; }
+  .dealer-card { width: 32px; height: 42px; margin-inline: -4px; }
+  .table-pile { min-height: 58px; }
+  .table-pair { height: 60px; }
+  .table-card, .defense-slot { height: 48px; }
+  .turn-indicator { display: none; }
+  .action-panel { padding-block: 7px; }
+  .durak-status { min-height: 28px; margin: 1px 0; }
+  .durak-actions { gap: 4px; }
+  .durak-actions .gold-button { min-height: 34px; }
+  .durak-actions button:not(.gold-button) { min-height: 31px; }
+  .durak-bet-setting { padding-top: 5px; }
+  .durak-bet-setting .stepper button, .durak-bet-setting .stepper input { height: 34px; }
+  .table-pile { min-height: 68px; }
+}
+
+@media (max-width: 680px) and (max-height: 600px) {
+  .durak-layout { grid-template-rows: minmax(160px, .86fr) minmax(215px, 1.14fr); }
+  .card-table { padding: 6px; }
+  .durak-heading { min-height: 30px; }
+  .durak-heading strong { min-width: 30px; min-height: 30px; }
+  .duel-zone {
+    height: calc(100% - 30px);
+    grid-template-rows: minmax(40px, .8fr) minmax(52px, 1.15fr) minmax(40px, 1fr);
+  }
+  .durak-card { width: 35px; height: 40px; margin-inline: -4px; padding: 3px; }
+  .durak-card b { font-size: 13px; }
+  .dealer-card { width: 29px; height: 35px; }
+  .table-pile { min-height: 50px; }
+  .table-pair { width: 50px; height: 52px; flex-basis: 50px; }
+  .table-card, .defense-slot { width: 38px; height: 42px; padding: 3px; }
+  .table-card.defense-card, .defense-slot { top: 6px; left: 10px; }
+  .turn-indicator { display: none; }
+  .action-panel { padding: 6px 9px; }
+  .action-panel .panel-heading strong { font-size: 14px; }
+  .durak-status { min-height: 25px; font-size: 9px; }
+  .durak-actions { gap: 3px; }
+  .durak-actions .gold-button { min-height: 32px; }
+  .durak-actions button:not(.gold-button) { min-height: 29px; padding: 3px; font-size: 7px; }
+  .durak-bet-setting { padding-top: 4px; }
+  .durak-bet-setting .stepper { grid-template-columns: 34px 1fr 34px; }
+  .durak-bet-setting .stepper button, .durak-bet-setting .stepper input { height: 30px; }
+}

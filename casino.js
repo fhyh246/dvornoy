@@ -608,6 +608,8 @@ function selectedCard() {
 function updateDurakControls() {
   const card = selectedCard();
   const playerAttacking = durakAttacker === "player";
+  const playerAttackPhase = durakGameActive && playerAttacking &&
+    (durakPhase === "player-attack" || durakPhase === "player-throw");
   const canAttack = durakGameActive && playerAttacking &&
     (durakPhase === "player-attack" || durakPhase === "player-throw") &&
     card && (durakTable.length === 0 || canThrowIn(card));
@@ -615,13 +617,21 @@ function updateDurakControls() {
   const openAttack = durakTable.length === 1 && !durakTable[0]?.defense;
   const canTransfer = isDefending && openAttack && card && card.rank === durakTable[0].attack.rank;
   const canDefend = isDefending && card && durakTable.some(({attack, defense}) => !defense && cardBeats(card, attack));
+  const transferAvailable = isDefending && openAttack &&
+    durakPlayer.some((playerCard) => playerCard.rank === durakTable[0].attack.rank);
 
   $("#durakDeal").disabled = durakGameActive;
+  $("#durakDeal").hidden = durakGameActive;
   $("#durakAttack").disabled = !canAttack;
+  $("#durakAttack").hidden = !playerAttackPhase;
   $("#durakNotTransfer").disabled = !canDefend;
+  $("#durakNotTransfer").hidden = !isDefending;
   $("#durakTransfer").disabled = !canTransfer;
+  $("#durakTransfer").hidden = !transferAvailable;
   $("#durakPass").disabled = !(durakGameActive && playerAttacking && durakPhase === "player-throw");
+  $("#durakPass").hidden = !durakGameActive || !playerAttacking || durakPhase !== "player-throw";
   $("#durakTake").disabled = !isDefending;
+  $("#durakTake").hidden = !isDefending;
   $("#durakBet").disabled = durakGameActive;
   $("#durakMinus").disabled = durakGameActive;
   $("#durakPlus").disabled = durakGameActive;
@@ -904,3 +914,4 @@ $("#durakPass").addEventListener("click", playerPass);
 $("#durakNotTransfer").addEventListener("click", playerDefend);
 $("#durakTransfer").addEventListener("click", playerTransfer);
 $("#durakTake").addEventListener("click", playerTakeCards);
+updateDurakControls();
