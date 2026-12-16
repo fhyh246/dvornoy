@@ -342,3 +342,261 @@ footer { min-height: 42px; display: flex; justify-content: center; gap: 28px; al
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* iOS-inspired finish */
+:root {
+  color-scheme: light;
+  --gold: #a87928;
+  --gold-bright: #9c7025;
+  --ink: #f4f3ef;
+  --panel: #fff;
+  --line: rgba(36, 44, 39, .1);
+  --muted: #788079;
+  --green: #15714c;
+  --red: #bd4d4a;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+}
+
+html { background: #f4f3ef; }
+body {
+  color: #202722;
+  background:
+    radial-gradient(ellipse at 50% -18%, rgba(232, 214, 174, .52), transparent 34rem),
+    #f4f3ef;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, input:focus-visible { outline: 3px solid rgba(176, 132, 52, .45); outline-offset: 2px; }
+
+.topbar {
+  height: 74px;
+  border-bottom-color: rgba(32, 39, 34, .07);
+  background: rgba(248, 247, 243, .82);
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+}
+.brand { color: #28332d; font-size: 13px; letter-spacing: 1.5px; font-weight: 700; }
+.brand b { color: #96702e; }
+.brand-gem {
+  border-color: rgba(158, 117, 41, .32);
+  color: #9a712c;
+  background: linear-gradient(145deg, #fff, #eee8d8);
+  box-shadow: 0 3px 10px rgba(49, 45, 33, .08), inset 0 0 10px rgba(220, 174, 87, .1);
+}
+.balance {
+  min-width: 174px;
+  border-color: rgba(41, 49, 43, .08);
+  border-radius: 15px;
+  background: rgba(255,255,255,.7);
+  box-shadow: 0 3px 12px rgba(45, 50, 45, .045);
+}
+.balance-label { color: #879088; letter-spacing: .5px; }
+.balance strong { color: #344a3c; font-variant-numeric: tabular-nums; }
+.balance button {
+  border-color: rgba(41, 49, 43, .08);
+  color: #66746a;
+  background: #f2f3ef;
+  transition: background .16s ease, transform .16s ease;
+}
+.balance button:active { transform: scale(.93); background: #e7e9e3; }
+
+.game-nav {
+  height: 58px;
+  border-bottom-color: rgba(32, 39, 34, .07);
+  background: rgba(248,247,243,.72);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+}
+.nav-item {
+  color: #7d867f;
+  border-bottom-width: 2px;
+  font-size: 12px;
+}
+.nav-item span { color: #a57c36; }
+.nav-item.active {
+  color: #29362e;
+  border-bottom-color: #a87d35;
+  background: linear-gradient(180deg, transparent, rgba(210, 183, 128, .09));
+}
+
+.game { padding-top: 28px; }
+.roulette-wheel-card, .bet-panel, .action-panel, .green-table, .plinko-board, .card-table {
+  border-color: rgba(40, 48, 42, .075);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .82);
+  box-shadow: 0 12px 35px rgba(47, 53, 46, .07), 0 2px 6px rgba(47, 53, 46, .035);
+}
+.roulette-wheel-card { min-height: 570px; }
+.table-title span, .panel-heading span { color: #a27a36; }
+.table-title strong, .panel-heading strong { color: #25322b; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif; font-weight: 700; }
+.wheel-shell canvas { filter: drop-shadow(0 15px 20px rgba(22, 32, 26, .24)); }
+.wheel-bolt { box-shadow: 0 6px 15px rgba(0,0,0,.4), inset 0 0 18px #09100e; }
+.history-ball { box-shadow: 0 2px 4px rgba(0,0,0,.12); }
+.bet-panel, .action-panel { padding: 24px; }
+.chip-rack { gap: 9px; }
+.chip {
+  box-shadow: 0 4px 8px rgba(39,44,40,.16), inset 0 0 0 3px rgba(0,0,0,.13);
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease;
+}
+.chip.active { outline-color: #fff; box-shadow: 0 7px 14px rgba(39,44,40,.2), 0 0 0 2px #a77c35; }
+.chip:active { transform: scale(.94); }
+.number-grid button, .bet-board > .number, .outside-grid button {
+  border-color: rgba(255,255,255,.32);
+  border-radius: 8px;
+  min-height: 40px;
+  box-shadow: 0 1px 2px rgba(0,0,0,.1);
+  transition: transform .12s ease, filter .12s ease, outline .12s ease;
+}
+.number-grid button:active, .outside-grid button:active { transform: scale(.95); filter: brightness(1.13); }
+.number-grid button.red, .red-bet { background: #bd4d4a; }
+.number-grid button.black, .black-bet { background: #27302b; }
+.bet-summary { border-radius: 12px; background: #f2f3ef; }
+.bet-summary span { color: #788079; }
+.bet-summary strong { color: #354e3e; font-variant-numeric: tabular-nums; }
+.bet-summary button { color: #9a702c; }
+.gold-button {
+  min-height: 52px;
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(180deg, #b78a42, #98702f);
+  box-shadow: 0 5px 12px rgba(148, 106, 42, .22), inset 0 1px 0 rgba(255,255,255,.25);
+  letter-spacing: .7px;
+  transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+}
+.gold-button:not(:disabled):active { transform: scale(.985); filter: brightness(.97); box-shadow: 0 2px 6px rgba(148, 106, 42, .2); }
+.game-status { color: #77827a; }
+
+.green-table {
+  border-color: #e4e6df;
+  background:
+    radial-gradient(ellipse at center, rgba(255,255,255,.07), transparent 44%),
+    radial-gradient(ellipse, #257855 0%, #145b3e 68%, #104b34 100%);
+  box-shadow: inset 0 0 55px rgba(0,0,0,.25), 0 12px 35px rgba(47,53,46,.1);
+}
+.table-logo { color: rgba(244, 224, 177, .52); }
+.person-label { border-color: rgba(255,255,255,.2); }
+.stepper button {
+  border-color: #e1e4dc;
+  border-radius: 12px;
+  color: #526055;
+  background: #f3f4f0;
+  font-size: 21px;
+}
+.stepper input {
+  border-color: #e1e4dc;
+  color: #354e3e;
+  background: #fafbf8;
+  font-variant-numeric: tabular-nums;
+}
+.split-actions button {
+  border-color: #e0e4dd;
+  border-radius: 12px;
+  color: #39483e;
+  background: #f2f4ef;
+}
+.risk { border-color: #e0e4dd; border-radius: 10px; color: #5d675f; background: #f3f4f0; }
+.risk.active { border-color: #a47a35; color: #fff; background: #a47a35; }
+.card-table {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(34,126,87,.16), transparent 24rem),
+    linear-gradient(145deg,#fff,#f8f8f4);
+}
+.durak-heading { color: #7b857d; }
+.durak-heading strong { border-color: #e3e5df; color: #405344; background: #f1f3ee; }
+.duel-label { color: #7e8880; }
+.battle-card { box-shadow: 0 8px 18px rgba(38,45,39,.14); }
+
+footer {
+  border-top-color: rgba(32,39,34,.07);
+  color: #8a928b;
+  background: rgba(248,247,243,.8);
+}
+
+@media (max-width: 680px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .topbar {
+    height: 64px;
+    padding-inline: 16px;
+    background: rgba(248,247,243,.86);
+  }
+  .brand { gap: 8px; font-size: 10px; letter-spacing: 1.1px; }
+  .brand-gem { width: 31px; height: 31px; }
+  .balance {
+    min-width: 142px;
+    grid-template-columns: 1fr 32px;
+    grid-template-rows: 15px 21px;
+    border-radius: 14px;
+    padding: 6px 8px 6px 11px;
+  }
+  .balance-label { font-size: 9px; }
+  .balance strong { font-size: 15px; }
+  .balance button { width: 30px; height: 30px; }
+  .game-nav {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    height: calc(66px + env(safe-area-inset-bottom));
+    padding: 5px 8px calc(7px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    align-items: stretch;
+    border: 1px solid rgba(45, 53, 47, .08);
+    border-bottom: 0;
+    border-radius: 21px 21px 0 0;
+    background: rgba(250,249,246,.84);
+    box-shadow: 0 -7px 24px rgba(41,47,42,.08);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+  }
+  .nav-item {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border: 0;
+    border-radius: 13px;
+    color: #879087;
+    font-size: 10px;
+    font-weight: 600;
+    transition: color .15s ease, background .15s ease, transform .15s ease;
+  }
+  .nav-item span { margin: 0; color: currentColor; font-size: 19px; line-height: 20px; }
+  .nav-item.active { color: #8b6424; background: rgba(204, 174, 114, .14); }
+  .nav-item:active { transform: scale(.95); }
+  main { min-height: calc(100dvh - 142px); }
+  .game { padding: 13px 10px 24px; }
+  .roulette-layout, .blackjack-layout, .plinko-layout, .durak-layout { gap: 13px; }
+  .roulette-wheel-card { min-height: 350px; border-radius: 23px; }
+  .wheel-shell { width: min(310px, 79vw); }
+  .table-title { top: 14px; left: 17px; }
+  .table-title strong { font-size: 16px; }
+  .pointer { font-size: 23px; }
+  .wheel-bolt { width: 62px; height: 62px; font-size: 20px; }
+  .roulette-history { bottom: 8px; }
+  .bet-panel, .action-panel { padding: 17px 13px; border-radius: 22px; }
+  .panel-heading { margin-bottom: 15px; }
+  .panel-heading strong { font-size: 18px; }
+  .chip-rack { gap: 7px; margin-bottom: 15px; }
+  .chip { width: 46px; height: 46px; border-width: 3px; font-size: 12px; }
+  .bet-board { grid-template-columns: 37px 1fr; gap: 4px; }
+  .number-grid { grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .outside-grid { grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .number-grid button, .bet-board > .number, .outside-grid button { min-height: 36px; border-radius: 8px; font-size: 11px; }
+  .bet-summary { margin-top: 11px; }
+  .gold-button { border-radius: 13px; }
+  .game-status { margin-top: 5px; }
+  .blackjack-layout, .plinko-layout, .durak-layout { min-height: 0; }
+  .green-table { min-height: 430px; border-width: 5px; border-radius: 45px; }
+  .cards { min-height: 92px; }
+  .card { width: 57px; height: 81px; margin: 0 -7px; border-radius: 8px; }
+  .plinko-board { min-height: 400px; border-radius: 22px; }
+  .card-table { min-height: 480px; border-radius: 22px; }
+  .duel-zone { height: 410px; }
+  footer { display: none; }
+}
