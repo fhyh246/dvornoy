@@ -283,13 +283,40 @@ main { min-height: calc(100vh - 178px); }
 .duel-zone { height: 500px; display: grid; grid-template-rows: 1fr 118px 1fr; align-items: center; }
 .duel-hand { text-align: center; }
 .duel-label { display: block; margin-bottom: 6px; color: #9fa9a5; font-size: 11px; }
-.duel-center { display: grid; grid-template-columns: 80px auto 80px; place-items: center; justify-content: center; gap: 18px; color: var(--muted); font-size: 10px; text-transform: uppercase; }
-.battle-card { width: 80px; height: 112px; display: grid; place-items: center; border: 1px solid #bcb7a6; border-radius: 8px; color: #151815; background: #eee9da; box-shadow: 0 10px 18px rgba(0,0,0,.3); font: 700 28px Georgia, serif; }
-.battle-card.red { color: #b22e2e; }
+.duel-label b { margin-left: 6px; color: var(--gold); font-weight: 600; }
+.duel-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); font-size: 10px; text-transform: uppercase; }
+.table-pile { min-height: 120px; max-width: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; }
+.table-empty { color: #9da69f; font-size: 12px; text-transform: none; }
+.table-pair { position: relative; width: 83px; height: 100px; }
+.table-card { position: absolute; width: 62px; height: 88px; padding: 6px; font-size: 17px; }
+.table-card b { font-size: 20px; }
+.table-card.defense-card { top: 11px; left: 20px; transform: rotate(9deg); }
+.defense-slot { position: absolute; top: 11px; left: 20px; width: 62px; height: 88px; display: grid; place-items: center; border: 1px dashed rgba(160,168,160,.4); border-radius: 8px; color: #9da69f; font-size: 22px; }
+.transfer-badge { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); z-index: 3; padding: 3px 6px; border-radius: 8px; color: #fff; background: #a47a35; font-size: 8px; text-transform: uppercase; }
+.turn-indicator { min-height: 18px; color: #9da69f; font-size: 10px; text-align: center; text-transform: none; }
 .durak-card { cursor: pointer; }
 .durak-card:hover { transform: translateY(-8px); }
 .durak-card.selected { transform: translateY(-12px); outline: 2px solid var(--gold-bright); }
 .durak-card.disabled { opacity: .35; cursor: default; pointer-events: none; }
+.durak-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.durak-actions button:not(.gold-button) { min-height: 44px; padding: 6px; border: 1px solid #46514d; border-radius: 8px; color: #fff; background: #252d2a; font-size: 10px; font-weight: 800; }
+.durak-actions .gold-button { grid-column: 1 / -1; }
+.durak-actions button:disabled { opacity: .42; cursor: not-allowed; }
+.durak-actions button:not(:disabled):active { transform: scale(.97); }
+.durak-bet-setting { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(120,128,121,.15); }
+.durak-bet-setting .field-label { margin-top: 0; }
+.durak-status { min-height: 50px; }
+
+@keyframes durakDeal {
+  from { opacity: 0; transform: translateY(18px) scale(.92) rotate(-5deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+@keyframes durakPlay {
+  from { opacity: 0; transform: translateY(34px) scale(.8) rotate(8deg); }
+  to { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+.dealer-card { animation: durakDeal .28s both; animation-delay: calc(var(--card-index) * 35ms); }
+.card-enter { animation: durakPlay .28s cubic-bezier(.2,.8,.2,1) both; }
 
 footer { min-height: 42px; display: flex; justify-content: center; gap: 28px; align-items: center; border-top: 1px solid rgba(255,255,255,.06); color: #737d79; background: #090c0b; font-size: 11px; }
 
@@ -508,7 +535,13 @@ button:focus-visible, input:focus-visible { outline: 3px solid rgba(176, 132, 52
 .durak-heading { color: #7b857d; }
 .durak-heading strong { border-color: #e3e5df; color: #405344; background: #f1f3ee; }
 .duel-label { color: #7e8880; }
-.battle-card { box-shadow: 0 8px 18px rgba(38,45,39,.14); }
+.table-card { box-shadow: 0 8px 18px rgba(38,45,39,.14); }
+.defense-slot { border-color: rgba(99,111,101,.3); }
+.turn-indicator { color: #7e8880; }
+.durak-actions button:not(.gold-button) { border-color: #e0e4dd; border-radius: 12px; color: #39483e; background: #f2f4ef; }
+.durak-actions button:not(.gold-button):not(:disabled):hover { background: #e8ebe4; }
+.durak-bet-setting { border-top-color: rgba(69,83,71,.12); }
+.durak-bet-setting .stepper { margin-bottom: 0; }
 
 footer {
   border-top-color: rgba(32,39,34,.07);
@@ -597,6 +630,16 @@ footer {
   .card { width: 57px; height: 81px; margin: 0 -7px; border-radius: 8px; }
   .plinko-board { min-height: 400px; border-radius: 22px; }
   .card-table { min-height: 480px; border-radius: 22px; }
-  .duel-zone { height: 410px; }
+  .duel-zone { height: 410px; grid-template-rows: 1fr 130px 1fr; }
+  .table-pile { min-height: 108px; gap: 2px; }
+  .table-pair { transform: scale(.88); margin: -5px; }
+  .duel-center { gap: 7px; }
+  .durak-actions { gap: 7px; }
+  .durak-actions button:not(.gold-button) { min-height: 42px; font-size: 9px; }
+  .durak-bet-setting { padding-top: 13px; }
   footer { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dealer-card, .card-enter { animation: none; }
 }
